@@ -967,7 +967,7 @@ $('toEnvelope').addEventListener('click', () => go('s-stars'));
    2b · CATCH THE STARS
 ═══════════════════════════════════════════ */
 let caught = 0, starsStarted = false, spawnT = null;
-const STAR_EMOJI = ['⭐','🌟','⭐','💜','✨'];
+const STAR_EMOJI = ['⭐','🌟','⭐','🎂','✨'];
 function startStars(){
   if (starsStarted) return; starsStarted = true;
   setTimeout(() => { spawnStar(); spawnT = setInterval(spawnStar, 700); }, 600);
@@ -1157,7 +1157,7 @@ async function doTrick(name){
   }
   if (name === 'sign'){
     d.classList.add('sign'); sfxChime(); if (navigator.vibrate) navigator.vibrate([15,30,15]);
-    setTimeout(() => { confetti.burst(p.x, p.y + p.r.height*.25, 50, 8); floatUp(['🎀','💜','🎉'], p.x, p.y); }, 350);
+    setTimeout(() => { confetti.burst(p.x, p.y + p.r.height*.25, 50, 8); floatUp(['🎀','🎁','🎉'], p.x, p.y); }, 350);
     await wait(2800); d.classList.remove('sign');
   }
   trickBusy = false;
@@ -1220,7 +1220,7 @@ $('giftYes').addEventListener('click', () => {
   openEnvelope();
 });
 $('giftNo').addEventListener('click', () => {
-  $('giftAskText').textContent = "Take your time 💜 The letter isn't going anywhere. It'll be right here, waiting for you and your gift. Just come back to this same link 🎀";
+  $('giftAskText').textContent = "Take your time 🌹 The letter isn't going anywhere. It'll be right here, waiting for you and your gift. Just come back to this same link 🎀";
   $('giftNo').hidden = true; $('giftYes').textContent = 'Okay, it\'s here now 🎁';
   notify('giftwait', '⏳ Ciiru is waiting for the gift before opening the letter', 'hourglass');
 });

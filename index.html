@@ -397,6 +397,34 @@ main{position:relative;z-index:2}
 .dancer.drip .d-bling{animation:blingBig 1s ease-out .3s both}
 @keyframes blingBig{0%{transform:scale(0)}40%{transform:scale(2.6) rotate(45deg)}100%{transform:scale(0) rotate(130deg)}}
 
+/* ═════════════ 4b · MOVIE CREDITS + BUNNY GOODBYE ═════════════ */
+#s-credits{padding:0;overflow:hidden;justify-content:flex-end}
+.credits-wrap{position:absolute;inset:0;overflow:hidden;transition:opacity .8s;
+  -webkit-mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent)}
+.credits-wrap.gone{opacity:0}
+.credits{position:absolute;left:0;right:0;top:100%;padding:0 26px;display:flex;flex-direction:column;align-items:center;gap:6px;
+  animation:roll var(--dur,26s) linear forwards}
+@keyframes roll{to{transform:translateY(calc(-100% - 100svh))}}
+.credits .cr-big{font-family:'Anton',sans-serif;font-size:clamp(2.6rem,13vw,3.4rem);color:#f3e8ff;line-height:1;margin-top:10px}
+.credits .cr-role{margin-top:34px;font-size:.7rem;letter-spacing:.32em;text-transform:uppercase;color:var(--muted)}
+.credits .cr-name{font-family:'Great Vibes',cursive;font-size:2.3rem;color:#f3e8ff;line-height:1.1;text-shadow:0 0 18px rgba(196,140,255,.6)}
+.credits .cr-as{font-family:'Lora',serif;font-style:italic;font-size:.95rem;color:#ecdcff;margin-bottom:6px}
+.credits .cr-text{font-size:1.02rem;line-height:1.5;color:#f3e8ff;max-width:30ch}
+.credits .cr-fine{margin-top:44px;font-family:'Lora',serif;font-style:italic;font-size:.9rem;color:var(--muted);max-width:28ch}
+#skipCredits{position:fixed;z-index:61;right:calc(16px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom))}
+#byeStage{position:relative;z-index:2;width:100%;display:flex;flex-direction:column;align-items:center;gap:14px;padding-bottom:clamp(28px,6vh,56px)}
+.dancer.byeIn{animation:byeIn 1s var(--pop) forwards}
+@keyframes byeIn{from{transform:translateY(115%)}to{transform:translateY(0)}}
+
+/* 👀 post-credits peek */
+.peeker{position:fixed;z-index:58;right:calc(8px + env(safe-area-inset-right));bottom:0;width:140px;height:160px;overflow:hidden;pointer-events:none}
+.peeker svg{position:absolute;left:0;bottom:0;width:140px;height:auto;overflow:visible;transform:translateY(100%);transition:transform .8s var(--pop)}
+.peeker.up svg{transform:translateY(46%)}
+.peeker .d-ears{transform-origin:100px 80px;animation:earSway .9s ease-in-out infinite}
+.peek-bubble{position:fixed;z-index:59;right:calc(18px + env(safe-area-inset-right));bottom:150px;max-width:220px;padding:12px 16px;font-size:.95rem;line-height:1.4;color:#f3e8ff;
+  background:rgba(40,18,58,.94)!important;opacity:0;transform:translateY(8px) scale(.95);transition:opacity .35s,transform .35s var(--pop);pointer-events:none}
+.peek-bubble.show{opacity:1;transform:none}
+
 /* sealed letter (envelope locked until tomorrow) */
 .env-lock{width:min(400px,100%);padding:22px 20px 20px;display:flex;flex-direction:column;align-items:center;gap:8px;animation:rise .7s var(--ease) both}
 .env-lock h2{font-size:2.4rem;line-height:1}
@@ -652,6 +680,7 @@ main{position:relative;z-index:2}
     <div class="rate" id="rate" hidden>
       <button data-v="1" aria-label="1 star">⭐</button><button data-v="2" aria-label="2 stars">⭐</button><button data-v="3" aria-label="3 stars">⭐</button><button data-v="4" aria-label="4 stars">⭐</button><button data-v="5" aria-label="5 stars">⭐</button>
     </div>
+    <button class="btn small game-btn" id="rateDone" hidden>That's my rating ✅</button>
     <div class="tricks" id="tricks" hidden>
       <button class="btn small ghost" data-trick="spin">🌀 Spin</button>
       <button class="btn small ghost" data-trick="sing">🎤 Sing</button>
@@ -708,6 +737,15 @@ main{position:relative;z-index:2}
     <div class="read-wrap reveal">
       <button class="btn" id="readBtn">I read it 🎀</button>
     </div>
+  </section>
+
+  <!-- ─── 4b · MOVIE CREDITS + BUNNY GOODBYE ─── -->
+  <section class="scene" id="s-credits">
+    <div class="credits-wrap" id="creditsWrap"><div class="credits" id="credits"></div></div>
+    <div id="byeStage" hidden>
+      <div class="bubble glass" id="byeBubble" style="background:rgba(40,18,58,.92)"><span id="byeText"></span></div>
+    </div>
+    <button class="link-btn" id="skipCredits" hidden>skip ⏭</button>
   </section>
 
   <!-- ─── 5 · FINALE ─── -->
@@ -793,6 +831,29 @@ const PART2 = {
   goLetter: "Okay, your letter is waiting. Let's open it together 💌",
 };
 
+// 🎬 Movie credits after the letter. Edit freely.
+// big = big title · role = small heading · name/as = starring line · text = credit · fine = small print
+const CREDITS = [
+  { big:'🎬' }, { role:'A MIMSANII Production' },
+  { role:'Starring' },
+  { name:'Ciiru 🎀', as:'as The Birthday Girl' },
+  { name:'The Bunny 🐰', as:'as Himself (in a Story Za Ajab hoodie)' },
+  { role:'Written & Directed by', name:'Micky' },
+  { role:'Special Thanks', text:"Ciiru's friends, the secret agents who made the gift happen 🌹" },
+  { role:'Stunts', text:'The balloons 🎈 (none survived)' },
+  { role:'Catering', text:'One cake 🎂 (candle blown out on set)' },
+  { role:'Lighting', text:'10 stars ⭐ (caught by hand)' },
+  { role:'Bling', text:'One gold chain ✨' },
+  { role:'Soundtrack', text:"Picked by Micky 🎶" },
+  { name:'Ascent', as:'Sinmidele' },
+  { name:'ONYEOMA', as:'CALLEDOUT Music' },
+  { fine:'No bunnies were harmed in the making of this birthday.' },
+  { big:'THE END' }, { fine:'…or is it? 👀' },
+];
+const BYE_LINES = ["Bye Ciiru! 👋", "Enjoy the hoodie 😎🎀", "Hope we meet again someday… 🐰", "Merry Christmas & a Happy New Year! 🎄✨"];
+// 👀 post-credits scene: the bunny peeks up from the corner of the final screen
+const POST_CREDITS = "Psst… go wear the hoodie now 😎";
+
 const LETTER = [
   { cls:'dear', text:"Dear Ciiru🎀," },
   { text:"I hope you can read my handwriting" },
@@ -847,6 +908,7 @@ function onEnter(id){
   if (id === 's-bunny') startBunny();
   if (id === 's-env') setupEnvLock();
   if (id === 's-letter') startLetter();
+  if (id === 's-credits') rollCredits();
   if (id === 's-final') finale();
 }
 
@@ -1183,15 +1245,25 @@ function choose(options){
   }));
 }
 function rateGift(){
+  // she can tap and change the stars as many times as she likes; it only counts when she confirms
   const box = $('rate'); box.hidden = false;
   const btns = [...box.querySelectorAll('button')];
-  return new Promise(res => btns.forEach(b => b.addEventListener('click', () => {
-    const v = +b.dataset.v;
-    btns.forEach(x => x.classList.toggle('on', +x.dataset.v <= v));
-    sfxPop(); if (navigator.vibrate) navigator.vibrate(12);
-    const r = b.getBoundingClientRect(); confetti.burst(r.left + r.width/2, r.top + r.height/2, 10 + v*6, 3 + v);
-    clearTimeout(box._t); box._t = setTimeout(() => res(v), 900);   // a moment to change her mind
-  })));
+  let v = 0;
+  return new Promise(res => {
+    btns.forEach(b => b.addEventListener('click', () => {
+      v = +b.dataset.v;
+      btns.forEach(x => x.classList.toggle('on', +x.dataset.v <= v));
+      sfxPop(); if (navigator.vibrate) navigator.vibrate(12);
+      const r = b.getBoundingClientRect(); confetti.burst(r.left + r.width/2, r.top + r.height/2, 8 + v*4, 3 + v*.6);
+      $('bunnyTap').textContent = `${v} / 5 ⭐  ·  tap a star to change it`;
+      $('rateDone').hidden = false;
+    }));
+    $('rateDone').addEventListener('click', () => {
+      if (!v) return;
+      $('rateDone').hidden = true; $('bunnyTap').textContent = '';
+      res(v);
+    }, { once:true });
+  });
 }
 function sfxTing(){
   if (!ctx || !soundOn) return;
@@ -1470,13 +1542,80 @@ function readTime(){
 $('readBtn').addEventListener('click', () => {
   notify('read', `.⋆❀° Ciiru tapped "I read it" (${readTime()} on the letter)`, 'purple_heart,tada');
   playTrack('song3', 2500);               // song2 fades out, song3 fades in
-  go('s-final');
+  go(creditsShown ? 's-final' : 's-credits');
 });
+
+/* ═══════════════════════════════════════════
+   4b · MOVIE CREDITS → the bunny says bye
+═══════════════════════════════════════════ */
+let creditsShown = false, creditsDone = false;
+function rollCredits(){
+  creditsShown = true;
+  const box = $('credits'); box.innerHTML = '';
+  CREDITS.forEach(c => {
+    const add = (cls, txt) => { const el = document.createElement('p'); el.className = cls; el.textContent = txt; box.appendChild(el); };
+    if (c.big)  add('cr-big', c.big);
+    if (c.role) add('cr-role', c.role);
+    if (c.name) add('cr-name', c.name);
+    if (c.as)   add('cr-as', c.as);
+    if (c.text) add('cr-text', c.text);
+    if (c.fine) add('cr-fine', c.fine);
+  });
+  box.style.setProperty('--dur', Math.max(18, CREDITS.length * 1.8) + 's');
+  box.addEventListener('animationend', endCredits, { once:true });
+  setTimeout(() => { $('skipCredits').hidden = false; }, 1500);
+  notify('credits', '🎬 Ciiru is watching the credits', 'clapper');
+}
+async function endCredits(){
+  if (creditsDone) return; creditsDone = true;
+  $('skipCredits').hidden = true;
+  $('creditsWrap').classList.add('gone');
+  await wait(600);
+  // bring the bunny over from its scene, fresh, and pop it up
+  const hole = document.querySelector('.hole'), d = $('dancer');
+  d.classList.remove('dance','peek','jump','spin','sing','sign','drip');
+  d.style.transform = ''; hole.classList.remove('open');
+  $('byeStage').insertBefore(hole, null); $('byeStage').hidden = false;
+  void d.getBoundingClientRect();
+  d.classList.add('byeIn'); setTimeout(sfxBoing, 650);
+  await wait(1000);
+  d.classList.remove('byeIn'); d.style.transform = 'translateY(0)';
+  d.classList.add('dance'); hole.classList.add('open');
+  $('byeBubble').classList.add('show');
+  for (let i = 0; i < BYE_LINES.length; i++){
+    $('byeText').textContent = BYE_LINES[i];
+    if (i === 0) await dripCheck(); else await wait(1800);   // shades down, wink 😉, ting!
+    await wait(500);
+  }
+  floatUp(['👋','🎀','✨'], innerWidth/2, innerHeight*.45);
+  notify('bye', '👋 The bunny said bye. Ciiru finished the whole thing!', 'wave');
+  await wait(1200);
+  go('s-final');
+}
+$('skipCredits').addEventListener('click', endCredits);
 
 /* ═══════════════════════════════════════════
    5 · FINALE
 ═══════════════════════════════════════════ */
+let postShown = false;
+async function postCredits(){
+  if (postShown) return; postShown = true;
+  const src = $('dancer'), svg = src.cloneNode(true);
+  svg.removeAttribute('id'); svg.style.transform = '';
+  svg.setAttribute('class', 'dancer-mini' + (src.classList.contains('swag') ? ' dancer swag' : ' dancer'));
+  const box = document.createElement('div'); box.className = 'peeker'; box.appendChild(svg);
+  const bub = document.createElement('div'); bub.className = 'peek-bubble glass'; bub.textContent = POST_CREDITS;
+  document.body.append(box, bub);
+  void box.getBoundingClientRect();
+  box.classList.add('up'); setTimeout(sfxBoing, 250);
+  await wait(800); bub.classList.add('show');
+  notify('post', '👀 Ciiru saw the post-credits bunny', 'eyes');
+  await wait(3800);
+  bub.classList.remove('show'); box.classList.remove('up');
+  await wait(1000); box.remove(); bub.remove();
+}
 function finale(){
+  if (creditsDone) setTimeout(postCredits, 6000);   // a few seconds after the final screen appears
   sfxChime();
   confetti.rain(220);
   for (let i = 0; i < 9; i++){
